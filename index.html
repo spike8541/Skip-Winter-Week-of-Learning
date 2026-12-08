@@ -800,7 +800,7 @@ function idClick(ev){
   var b=oc.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100,y=(ev.clientY-b.top)/b.height*100;
   var zs=S.zones,hit=-1,best=1e9;
   zs.forEach(function(z,i){if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){var a=z.w*z.h;if(a<best){best=a;hit=i;}}});
-  var ok=hit>-1&&!!zs[hit].correct,key=e.id+":"+k,retry=!ok&&e.idRetry,nx;
+  var ok=hit>-1&&!!zs[hit].correct,key=e.id+":"+k,retry=!ok,nx;
   var msg=hit>-1?(zs[hit].msg||""):(S.miss||"");
   if(idSt.fa){
     if(ok){
