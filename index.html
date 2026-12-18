@@ -599,6 +599,12 @@ body.nofs{overflow:hidden}
 .cc .cb{background:#fff;color:#A33F00;margin-top:14px}
 .cc .cb:disabled{opacity:.6}
 .cc-link{background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font:inherit;font-size:calc(13px*var(--fs));padding:10px 0;margin-top:2px}
+.cc-terms{display:none}
+.cc.cc-tv>*:not(.cc-terms){display:none}
+.cc.cc-tv .cc-terms{display:block}
+.cc-terms h4{font-size:calc(17px*var(--fs));margin:0 0 10px}
+.cc-terms ol{margin:0 0 4px;padding-left:22px;font-size:calc(14px*var(--fs));line-height:1.5}
+.cc-terms li{margin-bottom:8px}
 .cc-link:focus-visible,.cc .cb:focus-visible{outline:3px solid #FFE0B2;outline-offset:2px}
 .cc-foot{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:8px;font-size:calc(13px*var(--fs))}
 .cc-win{font-weight:800;font-size:calc(17px*var(--fs));margin:10px 0 0;background:rgba(255,255,255,.16);padding:10px 12px;border-radius:8px}
@@ -663,7 +669,6 @@ var CFG={
   },
   optinText:"Enter me into the competition",  /* label shown next to the tick box */
   optinValue:"Yes",                           /* value sent to the Form when ticked (matches your pre-filled link) */
-  termsUrl:"https://example.com/REPLACE-WITH-COMPETITION-TERMS",
   bonusNeedsOptin:true                        /* true: "Bonus entry unlocked!" only if all 3 modules were opted in. false: any 3 completions */
 };
 
@@ -1032,22 +1037,31 @@ function showCompletion(){
 }
 function renderForm(t,errMsg){
   var em=getEmail();
-  oc.innerHTML='<h3>🎉 Module complete!</h3><p class="cc-mod" id="ccMod"></p>'
+  oc.innerHTML='<h3>🎉 Learning pack complete!</h3><p class="cc-mod" id="ccMod"></p>'
    +'<form id="ccForm" novalidate>'
    +'<label class="cc-lab" for="ccEmail">Email</label>'
    +'<input type="email" id="ccEmail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="ccHelp ccErr">'
    +'<div class="cc-help" id="ccHelp">Use the email linked to your Skip courier account.</div>'
    +'<button type="button" class="cc-link" id="ccChange" style="display:none">Not you? Change email</button>'
    +'<div class="cc-err" id="ccErr" role="alert" style="display:none"></div>'
-   +'<label class="cc-opt"><input type="checkbox" id="ccOpt"><span><span id="ccOptTxt"></span><br><a id="ccTerms" target="_blank" rel="noopener">Terms and conditions</a></span></label>'
+   +'<label class="cc-opt"><input type="checkbox" id="ccOpt"><span><span id="ccOptTxt"></span><br><a id="ccTerms" href="#terms" role="button">Terms and conditions</a></span></label>'
    +'<button type="submit" class="cb" id="ccGo">Submit</button>'
    +'</form>'
+   +'<div class="cc-terms" id="ccTermsBox"><h4>Competition terms and conditions</h4><ol>'
+   +'<li>Couriers are assigned an entry for each completed learning pack.</li>'
+   +'<li>Where a courier completes all three (3) learning packs, they receive a bonus entry.</li>'
+   +'<li>Couriers can only accrue a maximum of 4 entries, inclusive of the bonus entry (if applicable).</li>'
+   +'<li>Entries are only valid if the correct email address associated with a Skip courier account is received. Where an email address is not associated with a courier account, the entry will be considered void.</li>'
+   +'<li>Winning couriers will be contacted within 4 weeks at the conclusion of the \'Winter Week of Learning\'.</li>'
+   +'</ol><button type="button" class="cb" id="ccTermsBack">Back</button></div>'
    +'<div class="cc-foot"><a id="ccAlt" class="cc-sm" target="_blank" rel="noopener">Trouble submitting? Open the form instead</a><button type="button" class="cc-link" id="ccBack">Back to all topics</button></div>';
   var f=oc.querySelector("#ccForm"),inp=oc.querySelector("#ccEmail"),chk=oc.querySelector("#ccOpt"),go=oc.querySelector("#ccGo"),
       errEl=oc.querySelector("#ccErr"),change=oc.querySelector("#ccChange"),alt=oc.querySelector("#ccAlt");
   oc.querySelector("#ccMod").textContent=t.name;
   oc.querySelector("#ccOptTxt").textContent=CFG.optinText;
-  oc.querySelector("#ccTerms").href=CFG.termsUrl;
+  var tl=oc.querySelector("#ccTerms");
+  tl.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();oc.classList.add("cc-tv");oc.scrollTop=0;oc.querySelector("#ccTermsBack").focus();});
+  oc.querySelector("#ccTermsBack").addEventListener("click",function(){oc.classList.remove("cc-tv");oc.scrollTop=0;tl.focus();});
   inp.value=em;if(em)change.style.display="inline-block";
   function showErr(m){errEl.textContent=m||"";errEl.style.display=m?"block":"none";}
   function snap(){return{email:(inp.value||"").trim().toLowerCase(),module:t.name,code:t.code,opt:chk.checked};}
@@ -1073,7 +1087,7 @@ function renderDone(t,em,kind,opt){
   oc.appendChild(ccEl("p","cc-mod",t.name));
   if(kind==="sent"&&opt)oc.appendChild(ccEl("p","cc-win","🎟️ You've earned 1 entry"));
   if(allThree(em))oc.appendChild(ccEl("p","cc-win","⭐ Bonus entry unlocked!"));
-  if(kind==="already")oc.appendChild(ccEl("p","cc-mod","This module is already recorded for "+em+"."));
+  if(kind==="already")oc.appendChild(ccEl("p","cc-mod","This learning pack is already recorded for "+em+"."));
   var back=ccEl("button","cb","Back to all topics");back.type="button";back.addEventListener("click",function(){showTopics();});oc.appendChild(back);
   var foot=ccEl("div","cc-foot");
   if(kind==="sent"&&cfgOK()){
